@@ -71,6 +71,10 @@ sudo bash perbaiki-oracle.sh
 
 Skrip itu melepas UFW, memasang lagi pemuat aturan Oracle, dan membuka port 853 dan 8443. Jangan reboot sebelum muncul `SELESAI`.
 
+## Halaman blokir (eksperimental)
+
+Folder [`blockpage/`](blockpage/) berisi halaman yang menjelaskan kenapa sebuah situs diblokir. Pemasangannya terpisah dan belum termasuk di installer.
+
 ## Mengecek masalah
 
 ```bash

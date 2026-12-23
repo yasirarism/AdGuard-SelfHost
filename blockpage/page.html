@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="{{COLOR}}">
+<title>{{HOST}} diblokir</title>
+<style>
+:root{--bg:{{COLOR}};--ink:#fff;--soft:rgba(255,255,255,.82);--line:rgba(255,255,255,.28);--tape:#ffc83d;--dark:#14181a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.scene{display:block;overflow:visible;width:auto;margin-left:max(0px,calc((100vw - 44rem) / 2));height:clamp(230px,40vh,340px);flex:none}
+.arm{transform-origin:92px 170px;animation:drop 1.1s cubic-bezier(.5,0,.3,1) .15s both}
+.sign{transform-origin:270px 170px;animation:swing 1.8s ease-out 1.15s both}
+.lamp{fill:var(--tape);opacity:.25;animation:blink .9s steps(1) 6 both}
+.lamp.b{animation-delay:.45s}
+@keyframes drop{0%{transform:rotate(-72deg)}72%{transform:rotate(0)}84%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+@keyframes swing{0%{transform:rotate(0)}20%{transform:rotate(9deg)}45%{transform:rotate(-6deg)}70%{transform:rotate(3deg)}100%{transform:rotate(0)}}
+@keyframes blink{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+main{width:min(44rem,100%);margin:0 auto;padding:36px 24px 40px;flex:1}
+.cat{margin:0 0 6px;color:var(--tape);font-size:1.1rem;font-weight:650}
+h1{margin:0;font-size:clamp(1.75rem,7.5vw,3.25rem);line-height:1.1;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
+.why{margin:16px 0 0;max-width:34rem;font-size:1.1rem;color:var(--soft)}
+dl{margin:32px 0 0;border-top:1px solid var(--line)}
+dl div{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+dt{flex:0 0 7.5rem;color:var(--soft)}
+dd{margin:0;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.help{margin:24px 0 0;color:var(--soft)}
+footer{padding:0 24px 24px;text-align:center;color:var(--soft);font-size:.875rem}
+@media (prefers-reduced-motion:reduce){.arm,.sign,.lamp{animation:none}.lamp{opacity:1}}
+</style>
+</head>
+<body>
+<svg class="scene" viewBox="0 0 390 300" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+<defs><pattern id="tape" width="56" height="28" patternUnits="userSpaceOnUse" patternTransform="translate(92 156)"><path fill="#ffc83d" d="M0 0h56v28H0z"/><path fill="#14181a" d="M14 0h28L28 28H0z"/></pattern></defs>
+<path fill="#000" opacity=".22" d="M-2600 272h5200v28h-5200z"/>
+<path fill="#fff" opacity=".5" d="M-2600 270h5200v3h-5200z"/>
+<path fill="#fff" d="M80 84h24v188H80z"/><path fill="#14181a" d="M80 108h24v22H80zM80 200h24v22H80z"/>
+<path fill="#14181a" d="M62 254h60v18H62zM46 52h92a18 18 0 0 1 0 40H46a18 18 0 0 1 0-40z"/>
+<circle class="lamp" cx="52" cy="72" r="13"/><circle class="lamp b" cx="132" cy="72" r="13"/>
+<g class="arm"><path fill="url(#tape)" d="M92 156h2500v28H92z"/><path fill="#14181a" d="M36 150h56v40H36z"/>
+<g class="sign"><path stroke="#14181a" stroke-width="4" d="M250 184v14M290 184v14"/><circle cx="270" cy="226" r="37" fill="#fff" stroke="#14181a" stroke-width="5"/>{{ICON}}</g></g>
+<circle cx="92" cy="170" r="17" fill="#fff" stroke="#14181a" stroke-width="6"/>
+</svg>
+<main>
+<p class="cat">{{CAT}}</p>
+<h1>{{HOST}} diblokir</h1>
+<p class="why">{{WHY}}</p>
+<dl>
+<div><dt>Diblokir oleh</dt><dd>{{BY}}</dd></div>
+{{VIA}}
+</dl>
+{{CONTACT}}
+</main>
+<footer>{{BRAND}}</footer>
+</body>
+</html>
