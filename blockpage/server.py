@@ -1,7 +1,9 @@
 """Halaman blokir untuk AdGuard Home. Hanya memakai pustaka standar Python.
 
 Env: AGH_URL, AGH_USER, AGH_PASS, AGH_IP (opsional, IP tujuan koneksi),
-     BRAND, CONTACT (opsional), PORT (default 8080)
+     BRAND, CONTACT (opsional), LISTEN_PORT (default 8080)
+
+PORT sengaja tidak dipakai, karena Easypanel mengisinya sendiri.
 """
 import base64, html, http.client, json, os, re, ssl, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -187,4 +189,4 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer(("", int(os.environ.get("PORT", "8080"))), Handler).serve_forever()
+    ThreadingHTTPServer(("", int(os.environ.get("LISTEN_PORT", "8080"))), Handler).serve_forever()

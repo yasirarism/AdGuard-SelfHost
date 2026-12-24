@@ -10,6 +10,17 @@ Skrip untuk memasang server DNS terenkripsi sendiri di VPS, mirip NextDNS versi 
 - Mode **publik** (siapa pun yang tahu alamatnya) atau **privat** (hanya alamat dengan ID yang kamu buat)
 - Bisa satu VPS dengan Easypanel
 - Mendukung firewall bawaan image Ubuntu di Oracle Cloud
+- [Halaman blokir](blockpage/) yang menjelaskan kenapa sebuah situs diblokir (opsional)
+- Uninstaller
+
+## Isi repo
+
+| File | Kegunaan |
+|---|---|
+| `install-dns.sh` | Memasang server DNS, menambah perangkat, atau mengganti domain |
+| `hapus-dns.sh` | Menghapus server DNS dari VPS |
+| `perbaiki-oracle.sh` | Memulihkan firewall Oracle Cloud yang telanjur dipasangi UFW |
+| `blockpage/` | Aplikasi halaman blokir dan skrip pemasangnya untuk Easypanel |
 
 ## Kebutuhan
 
@@ -59,9 +70,21 @@ Di mode privat, pakai alamat ber-ID yang ditampilkan skrip, misalnya `hp-1a2b3c4
 
 Untuk menambah perangkat di mode privat, jalankan lagi skripnya dengan akun admin yang sama. File `/root/dns-info.txt` akan ditimpa, jadi salin dulu isinya.
 
+## Mengganti domain
+
+1. Ubah DNS Pribadi di semua HP ke **Otomatis**, karena alamat lama akan berhenti berfungsi.
+2. Pastikan token Cloudflare punya akses ke domain baru.
+3. Jalankan lagi `install-dns.sh` dengan domain baru dan akun admin yang sama. Pengaturan dan daftar blokir tetap ada.
+4. Setelah domain baru lancar, hapus sertifikat lama dengan `sudo certbot delete --cert-name DOMAIN_LAMA`, lalu hapus record lamanya di Cloudflare.
+
 ## Oracle Cloud
 
-Jangan pakai UFW di image Ubuntu Oracle Cloud, karena bentrok dengan aturan iptables bawaannya. `install-dns.sh` mendeteksi Oracle dan membuka port langsung di iptables.
+Port harus dibuka di dua tempat:
+
+1. **Security List** di Oracle Console, lewat VCN → Subnet → Security List → Add Ingress Rules. Isi *Destination Port*, kosongkan *Source Port*.
+2. **iptables** di dalam VPS. Bagian ini diurus `install-dns.sh`.
+
+Jangan pakai UFW di image Ubuntu Oracle Cloud. UFW bentrok dengan aturan iptables bawaannya, dan di Ubuntu 24.04 pemasangannya mencopot paket yang memuat aturan itu saat boot.
 
 Kalau UFW sudah telanjur terpasang, buat backup Boot Volume, lalu jalankan:
 
@@ -69,13 +92,43 @@ Kalau UFW sudah telanjur terpasang, buat backup Boot Volume, lalu jalankan:
 sudo bash perbaiki-oracle.sh
 ```
 
-Skrip itu melepas UFW, memasang lagi pemuat aturan Oracle, dan membuka port 853 dan 8443. Jangan reboot sebelum muncul `SELESAI`.
+Jangan reboot sebelum muncul `SELESAI`. Skrip ini membuka port 853 dan 8443.
 
-## Halaman blokir (eksperimental)
+## Satu VPS dengan Easypanel
 
-Folder [`blockpage/`](blockpage/) berisi halaman yang menjelaskan kenapa sebuah situs diblokir. Pemasangannya terpisah dan belum termasuk di installer.
+Easypanel memakai port 80, 443, dan 3000. Pasang Easypanel lebih dulu, lalu jawab `y` saat installer bertanya. AdGuard Home akan memakai 8443 dan 3053.
 
-## Mengecek masalah
+Supaya panel bisa dibuka tanpa `:8443`, pakai subdomain terpisah lewat Cloudflare, misalnya `panel.example.com`:
+
+1. Tambah record A `panel` ke IP VPS dengan status **Proxied**.
+2. Buat **Origin Rule** untuk hostname itu, dengan *Destination Port* `8443`.
+3. Buat **Configuration Rule** untuk hostname itu, dengan SSL **Full**.
+
+Record `dns` dan `*.dns` harus tetap **DNS only**, karena proxy Cloudflare tidak meneruskan port 853.
+
+## Daftar blokir
+
+AdGuard Home bawaan hanya memuat satu daftar. Kalau masih banyak iklan yang lolos, tambahkan HaGeZi Pro lewat **Filters → DNS blocklists → Add a custom list**:
+
+```
+https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt
+```
+
+Iklan YouTube tidak bisa diblokir dengan andal lewat DNS, karena sering memakai domain yang sama dengan videonya. Aturan uBlock Origin untuk YouTube juga tidak berlaku di AdGuard Home. Pakai uBlock Origin langsung di browser.
+
+## Mengatasi masalah
+
+| Masalah | Penyebab dan solusi |
+|---|---|
+| Internet HP mati | Ubah DNS Pribadi ke **Otomatis**, lalu periksa servernya |
+| Domain tidak bisa diakses dari luar, tapi tes lokal berhasil | Port 853 atau 8443 belum dibuka di firewall penyedia VPS |
+| `Connection refused` saat membuka situs yang diblokir | Normal. Itu tanda blokirnya bekerja |
+| Peringatan sertifikat di panel | Buka lewat domain lengkap dengan port-nya, bukan lewat IP |
+| Iklan masih lolos | Cari domainnya di Query Log. Kalau tidak ada, HP tidak memakai DNS ini: periksa VPN dan Secure DNS di browser |
+| Situs atau aplikasi rusak | Cari domainnya di Query Log, lalu klik **Unblock** |
+| Login ditolak padahal password benar | Setelah 5 kali salah, AdGuard Home mengunci login 15 menit |
+
+Perintah untuk memeriksa server:
 
 ```bash
 systemctl status AdGuardHome
@@ -84,7 +137,17 @@ sudo certbot renew --dry-run
 kdig +short +tls-ca +tls-host=dns.example.com @127.0.0.1 example.com
 ```
 
-Kalau tes lokal berhasil tetapi dari luar gagal, periksa firewall penyedia VPS.
+## Menghapus
+
+Ubah dulu DNS Pribadi di semua HP ke **Otomatis**, lalu:
+
+```bash
+sudo bash hapus-dns.sh
+```
+
+Skrip ini menghapus AdGuard Home, sertifikat, izin port, dan sambungan halaman blokir di Traefik, lalu mengembalikan DNS bawaan VPS. Record di Cloudflare dihapus kalau kamu menyetujuinya. Pengaturan AdGuard Home disimpan di `/root/backup-adguard-*.tar.gz`, tetapi statistik dan log tidak ikut.
+
+Easypanel, Docker, UFW, dan izin SSH tidak disentuh. App halaman blokir, port di firewall penyedia VPS, dan API token Cloudflare perlu dihapus manual.
 
 ## Keamanan dan privasi
 

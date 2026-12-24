@@ -2,35 +2,71 @@
 
 Halaman yang muncul saat pengguna membuka domain yang diblokir AdGuard Home. Nama domain, kategori, dan daftar pemblokirnya diambil otomatis dari API AdGuard Home. Hanya memakai pustaka standar Python.
 
-> **Status: eksperimental.** Aplikasinya sudah dites dengan AdGuard Home, tetapi pemasangan bersama Traefik/Easypanel belum.
+## Memasang di Easypanel
 
-## Environment
+### 1. Deploy aplikasinya
+
+Buat App baru dengan sumber GitHub:
+
+| Kolom | Isi |
+|---|---|
+| Build Path | `/blockpage` |
+| Build | Dockerfile |
+| File | `Dockerfile` |
+
+Isi menu **Environment**:
 
 | Variabel | Isi |
 |---|---|
 | `AGH_URL` | Alamat AdGuard Home, misalnya `https://dns.example.com:8443` |
 | `AGH_USER`, `AGH_PASS` | Akun admin AdGuard Home. Jangan di-commit |
-| `AGH_IP` | Opsional. IP tujuan koneksi kalau berbeda dari hasil DNS |
+| `AGH_IP` | Opsional. IP tujuan koneksi, kalau `AGH_URL` tidak terjangkau dari container |
 | `BRAND` | Opsional. Nama yang tampil di bawah halaman |
 | `CONTACT` | Opsional. Kontak untuk laporan salah blokir |
-| `PORT` | Opsional, default `8080` |
 
-## Menjalankan
+Aplikasi mendengarkan di port `8080`. App ini tidak perlu diberi domain.
+
+### 2. Sambungkan ke Traefik
+
+Di VPS, dari folder repo ini:
 
 ```bash
-docker build -t blockpage .
-docker run -p 8080:8080 -e AGH_URL=... -e AGH_USER=... -e AGH_PASS=... blockpage
+sudo python3 blockpage/pasang-blockpage.py NAMAPROYEK_NAMAAPP
 ```
 
-Domain yang diblokir harus diarahkan ke IP server ini, misalnya lewat custom filtering rule di AdGuard Home:
+Nama service bisa dilihat dengan `sudo docker service ls`. Skrip ini hanya menulis `custom.yaml`, mengetes semua domain aplikasi sebelum dan sesudahnya, dan membatalkan perubahan kalau ada yang terganggu. Domain `doubleclick.net` harus diblokir AdGuard Home, karena dipakai untuk tes.
+
+Untuk melepasnya:
+
+```bash
+sudo python3 blockpage/pasang-blockpage.py --hapus
+```
+
+### 3. Arahkan domain yang diblokir
+
+**Untuk semua blokir:** di AdGuard Home, buka **Settings → DNS settings → Blocking mode → Custom IP**. Isi IPv4 dengan IP VPS dan IPv6 dengan `::`. IPv6 wajib diisi.
+
+**Untuk situs tertentu saja:** biarkan mode **Default**, lalu tambahkan custom filtering rule:
 
 ```
-||example.com^$dnsrewrite=IP_SERVER
+||example.com^$dnsrewrite=IP_VPS
 ```
+
+Dengan mode Custom IP, semua permintaan iklan ikut masuk ke VPS. Kalau terasa berat, pakai cara kedua.
 
 ## Kategori
 
 Kategori ditebak dari nama daftar blokir di AdGuard Home, misalnya `gambling` atau `judi` menjadi "Perjudian". Kata kuncinya ada di `CATEGORIES`, sedangkan warna dan rambunya di `THEMES`, keduanya di `server.py`.
+
+## Mengatasi masalah
+
+| Masalah | Solusi |
+|---|---|
+| `page.html not found` saat build | Isi Build Path dengan `/blockpage` |
+| 502 dari skrip pemasang | Periksa nama service, dan pastikan app sudah berjalan |
+| 503 dari skrip pemasang | Periksa `AGH_URL`, `AGH_USER`, dan `AGH_PASS`. Kalau log berisi `timed out`, coba `AGH_IP=172.17.0.1`. Setelah 5 kali password salah, AdGuard Home mengunci login 15 menit |
+| "Tidak ditemukan" | Normal untuk domain yang tidak diblokir |
+| `Connection refused` | Domain masih dijawab `0.0.0.0`. Ikuti langkah 3 |
 
 ## Batasan
 
