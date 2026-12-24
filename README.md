@@ -118,16 +118,6 @@ Supaya panel bisa dibuka tanpa `:8443`, pakai subdomain terpisah lewat Cloudflar
 
 Record `dns` dan `*.dns` harus tetap **DNS only**, karena proxy Cloudflare tidak meneruskan port 853.
 
-## Daftar blokir
-
-AdGuard Home bawaan hanya memuat satu daftar. Kalau masih banyak iklan yang lolos, tambahkan HaGeZi Pro lewat **Filters → DNS blocklists → Add a custom list**:
-
-```
-https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt
-```
-
-Iklan YouTube tidak bisa diblokir dengan andal lewat DNS, karena sering memakai domain yang sama dengan videonya. Aturan uBlock Origin untuk YouTube juga tidak berlaku di AdGuard Home. Pakai uBlock Origin langsung di browser.
-
 ## Mengatasi masalah
 
 | Masalah | Penyebab dan solusi |
