@@ -73,9 +73,21 @@ Untuk menambah perangkat di mode privat, jalankan lagi skripnya dengan akun admi
 ## Mengganti domain
 
 1. Ubah DNS Pribadi di semua HP ke **Otomatis**, karena alamat lama akan berhenti berfungsi.
-2. Pastikan token Cloudflare punya akses ke domain baru.
-3. Jalankan lagi `install-dns.sh` dengan domain baru dan akun admin yang sama. Pengaturan dan daftar blokir tetap ada.
-4. Setelah domain baru lancar, hapus sertifikat lama dengan `sudo certbot delete --cert-name DOMAIN_LAMA`, lalu hapus record lamanya di Cloudflare.
+2. Pastikan domain baru sudah aktif di Cloudflare dan token punya akses ke domain itu.
+3. Jalankan lagi installer:
+
+   ```bash
+   sudo bash install-dns.sh
+   ```
+
+   Isi domain baru. Username, password, mode akses, dan jawaban soal Easypanel harus sama seperti sebelumnya. Pengaturan dan daftar blokir tetap ada.
+4. Perbarui alamat di semua perangkat sesuai `/root/dns-info.txt`. Di iPhone, hapus profil lama lalu pasang yang baru.
+5. Kalau memakai [halaman blokir](blockpage/), ganti `AGH_URL` di Environment Easypanel, lalu deploy ulang.
+6. Setelah semuanya lancar, hapus sertifikat lama, lalu hapus record lamanya di Cloudflare:
+
+   ```bash
+   sudo certbot delete --cert-name DOMAIN_LAMA
+   ```
 
 ## Oracle Cloud
 
